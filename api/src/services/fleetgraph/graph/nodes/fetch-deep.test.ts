@@ -26,7 +26,7 @@ describe('fetchDeepNode', () => {
     expect(result.fetchedData?.['deep:assignee_workload']).toEqual([
       { id: 'user-1', name: 'Alice', activeIssueCount: 8 },
     ]);
-    expect(mockShipClient.fetchMembers).toHaveBeenCalledWith(['user-1'], 'ws-1');
+    expect(mockShipClient.fetchMembers).toHaveBeenCalledWith(['user-1'], 'ws-1', undefined);
   });
 
   it('fetches linked documents when hint type is linked_documents', async () => {

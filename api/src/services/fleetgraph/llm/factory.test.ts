@@ -37,10 +37,17 @@ describe('FleetGraph LLM factory', () => {
     expect(config.openai.model).toBe('gpt-5-mini');
   });
 
-  it('rejects missing OpenAI credentials for the default provider', () => {
-    expect(() => resolveLLMConfig(makeEnv())).toThrowError(
-      'OPENAI_API_KEY is required when FleetGraph uses the OpenAI provider.'
-    );
+  it('rejects generation without OpenAI credentials before calling the provider', async () => {
+    const fetchFn = vi.fn<typeof fetch>();
+    const adapter = createLLMAdapter(resolveLLMConfig(makeEnv()), { fetchFn });
+
+    await expect(
+      adapter.generate({
+        input: 'Summarize the sprint risks.',
+        instructions: 'Be concise.',
+      })
+    ).rejects.toThrowError('OPENAI_API_KEY is required for FleetGraph OpenAI provider.');
+    expect(fetchFn).not.toHaveBeenCalled();
   });
 
   it('supports switching to the Bedrock Anthropic adapter without OpenAI credentials', () => {

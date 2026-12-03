@@ -1,0 +1,44 @@
+name: FleetGraph CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-lint:
+    name: FleetGraph tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AUDIT_SKIP_GIT_CONFIG: '1'
+      HUSKY: '0'
+    steps:
+      - name: Check out the tested commit
+        # Keep the public checkout independent of the legacy gitlinks.
+        run: |
+          git init --quiet
+          git fetch --depth=1 --no-tags --no-recurse-submodules "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git checkout --quiet --detach FETCH_HEAD
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:shared
+
+      - name: Lint FleetGraph
+        run: pnpm lint:fleetgraph
+
+      - name: Test FleetGraph API and worker
+        run: pnpm --filter @ship/api test --config vitest.fleetgraph.config.ts
+
+      - name: Test FleetGraph web components
+        run: pnpm --filter @ship/web test FleetGraph
