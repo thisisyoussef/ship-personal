@@ -26,8 +26,8 @@ describe('fetchMediumNode', () => {
     expect(result.fetchedData).toMatchObject({
       'sprint-1': { document: { id: 'sprint-1' }, children: [{ id: 'issue-1' }] },
     });
-    expect(mockShipClient.fetchDocument).toHaveBeenCalledWith('sprint-1', 'sprint');
-    expect(mockShipClient.fetchChildren).toHaveBeenCalledWith('sprint-1', 'sprint');
+    expect(mockShipClient.fetchDocument).toHaveBeenCalledWith('sprint-1', 'sprint', undefined);
+    expect(mockShipClient.fetchChildren).toHaveBeenCalledWith('sprint-1', 'sprint', undefined);
   });
 
   it('skips fetch if document already in fetchedData (cache hit)', async () => {

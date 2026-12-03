@@ -14,7 +14,7 @@ async function main() {
     assertFleetGraphSurfaceReadiness('worker')
   }
 
-  const healthServer = startWorkerHealthServer()
+  startWorkerHealthServer()
 
   const settings = resolveFleetGraphWorkerSettings()
   const worker = createFleetGraphWorkerRuntime({
@@ -28,8 +28,6 @@ async function main() {
     const idle = result.job.status === 'idle' && result.sweep.enqueued === 0
     await delay(idle ? settings.pollIntervalMs : 250)
   }
-
-  await healthServer?.close()
 }
 
 main().catch((error) => {
@@ -40,7 +38,7 @@ main().catch((error) => {
 function startWorkerHealthServer() {
   const port = Number.parseInt(process.env.PORT ?? '', 10)
   if (!Number.isFinite(port) || port <= 0) {
-    return null
+    return
   }
 
   const server = createServer((request, response) => {
@@ -57,6 +55,4 @@ function startWorkerHealthServer() {
   server.listen(port, () => {
     console.log(`FleetGraph worker health server listening on ${port}`)
   })
-
-  return server
 }

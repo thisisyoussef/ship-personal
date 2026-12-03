@@ -2,9 +2,7 @@ import type { Pool } from 'pg'
 
 import { pool as defaultPool } from '../../../db/client.js'
 import type {
-  BeginFindingActionExecutionInput,
   BeginFindingActionExecutionResult,
-  FinishFindingActionExecutionInput,
   FleetGraphFindingActionExecutionRecord,
   FleetGraphFindingActionStore,
 } from './types.js'
